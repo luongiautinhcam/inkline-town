@@ -11,6 +11,7 @@ import { generate } from "../../../game/world/mapgen.ts"
 import type { Interaction } from "../../../view/contracts.ts"
 import type { IconName } from "../../../view/icons.ts"
 import type { Controls } from "../controls.ts"
+import type { ThemePage } from "../theme.ts"
 import { createCreditLine } from "../brand/credit.ts"
 import { el, escapeHtml, modal, setHtml, sheet } from "../kit/dom.ts"
 import { icon } from "../kit/icons.ts"
@@ -33,9 +34,11 @@ export const createCharter = (
   savedTown: { readonly title: string; readonly savedAt: number } | null,
   founded: () => void,
   languageButton: () => HTMLElement,
+  theme: ThemePage,
   controls: Pick<Controls, "toast" | "showReckoning" | "choose" | "setSpeed">
 ) => {
   const said = t.page.charter
+  const themeButton = theme.button()
   const dialog = modal(el("div", "dialog"))
   const choice: { -readonly [K in keyof CharterValue]: CharterValue[K] } = defaultCharter((Date.now() & 0x7fffffff) >>> 0)
   /** The land a charter would found, drawn small: a dot a cell. */
@@ -45,6 +48,7 @@ export const createCharter = (
     const trees = new Set(land.trees.map((t) => t.cell.y * GRID + t.cell.x))
     const rocks = new Map(land.rocks.map((r) => [r.cell.y * GRID + r.cell.x, r.ore]))
     const scale = 3
+    const dark = document.documentElement.dataset.theme === "dark"
     canvas.width = GRID * scale
     canvas.height = GRID * scale
     const g = canvas.getContext("2d")!
@@ -54,20 +58,23 @@ export const createCharter = (
         const k = y * GRID + x
         if (land.mask[k] !== "1") continue
         g.fillStyle = water.has(k)
-          ? "#b9cfcb"
+          ? dark ? "#2a403d" : "#b9cfcb"
           : trees.has(k)
-            ? "#9bb08a"
+            ? dark ? "#4d6a47" : "#9bb08a"
             : rocks.has(k)
               ? rocks.get(k)
-                ? "#5a6479"
-                : "#8f9891"
-              : "#f7f8f4"
+                ? dark ? "#a9b6cf" : "#5a6479"
+                : dark ? "#8d948d" : "#8f9891"
+              : dark ? "#2a2822" : "#f7f8f4"
         g.fillRect(x * scale, y * scale, scale, scale)
       }
     }
     return land
   }
+  let stopTheme: (() => void) | null = null
   const openCharter = (cancellable: boolean) => {
+    stopTheme?.()
+    stopTheme = null
     ui.founding = true
     dialog.replaceChildren()
     const card = sheet("wide")
@@ -170,6 +177,7 @@ export const createCharter = (
       setHtml(cells, `${icon("pave", 13)}${escapeHtml(said.cells(land.cells))}`)
       setHtml(facts, chip("wood", said.trees(land.trees.length)) + chip("stone", said.stone(rocks)) + chip("ore", said.ore(land.rocks.length - rocks)))
     }
+    stopTheme = theme.listen(() => refresh())
     refresh()
     const actions = el("div", "actions")
     const found = el("button", "frame primary", said.start)
@@ -198,11 +206,15 @@ export const createCharter = (
       cancel.onclick = () => closeCharter()
       actions.append(cancel)
     }
-    card.append(body, actions, createCreditLine(t, languageButton()))
+    const tools = el("span", "credit-tools")
+    tools.append(languageButton(), themeButton)
+    card.append(body, actions, createCreditLine(t, tools))
     dialog.append(card)
     dialog.classList.add("open")
   }
   const closeCharter = () => {
+    stopTheme?.()
+    stopTheme = null
     ui.founding = false
     dialog.classList.remove("open")
   }

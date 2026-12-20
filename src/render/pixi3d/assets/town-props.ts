@@ -18,7 +18,7 @@ import { en } from "../../../i18n/index.ts"
 export const flowerBed = plantedBorder
 export const bench = parkBench
 /** Raised staggered setts share a pitch across neighbouring road cells. */
-export function setts(d: Drawing, x: number, y: number, half: number, z: number) {
+export function setts(d: Drawing, x: number, y: number, half: number, z: number, dark = false) {
   const pitch = 0.125
   for (let row = Math.floor((y - half) / pitch); row < Math.ceil((y + half) / pitch); row++) {
     const shift = Math.abs(row % 2) * pitch / 2
@@ -26,8 +26,10 @@ export function setts(d: Drawing, x: number, y: number, half: number, z: number)
       const l = Math.max(x - half, col * pitch + shift), r = Math.min(x + half, (col + 1) * pitch + shift),
         b = Math.max(y - half, row * pitch), t = Math.min(y + half, (row + 1) * pitch)
       if (r - l < 0.02 || t - b < 0.02) continue
-      const shade = (row * 7 + col * 3) % 4 === 0 ? 0xdce0d8 : 0xe7e9e2
-      d.box((l + r) / 2, (b + t) / 2, (r - l) / 2 - 0.005, (t - b) / 2 - 0.005, z, 0.22, shade, 0xc6ccc3, 0xbfc6bc, 0.5, 0xa0aaa0)
+      const even = (row * 7 + col * 3) % 4 === 0,
+        shade = dark ? (even ? 0x4d4639 : 0x575042) : even ? 0xdce0d8 : 0xe7e9e2
+      if (dark) d.box((l + r) / 2, (b + t) / 2, (r - l) / 2 - 0.005, (t - b) / 2 - 0.005, z, 0.22, shade, 0x3e382d, 0x383328, 0.5, 0x6e6755)
+      else d.box((l + r) / 2, (b + t) / 2, (r - l) / 2 - 0.005, (t - b) / 2 - 0.005, z, 0.22, shade, 0xc6ccc3, 0xbfc6bc, 0.5, 0xa0aaa0)
     }
   }
 }

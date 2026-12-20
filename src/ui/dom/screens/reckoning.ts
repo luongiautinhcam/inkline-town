@@ -46,9 +46,9 @@ export const createReckoning = (t: Catalog, ui: Interaction, stats: () => Stats 
     const winters = Array.from({ length: 6 }, (_, y) => {
       if (y === 0 && s.fate.term === 1) return ""
       const at = ((y + 0.7) / 6) * w
-      return `<rect x="${at.toFixed(1)}" y="0" width="${((w * 0.3) / 6).toFixed(1)}" height="${h}" fill="#3d6db5" opacity="0.06"/>`
+      return `<rect class="winter" x="${at.toFixed(1)}" y="0" width="${((w * 0.3) / 6).toFixed(1)}" height="${h}"/>`
     }).join("")
-    return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${winters}<line x1="0" x2="${w}" y1="${goal}" y2="${goal}" stroke="#77817a" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>${line(coinsLine, Math.min(0, ...coinsLine), Math.max(1, ...coinsLine), "#d6ae2e")}${line(approvalLine, -100, 100, "#3d6db5", "4 3")}${line(residents, 0, top, "#3d4943")}</svg>`
+    return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${winters}<line x1="0" x2="${w}" y1="${goal}" y2="${goal}" stroke="var(--chart-goal)" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>${line(coinsLine, Math.min(0, ...coinsLine), Math.max(1, ...coinsLine), "var(--chart-coins)")}${line(approvalLine, -100, 100, "var(--chart-approval)", "4 3")}${line(residents, 0, top, "var(--chart-residents)")}</svg>`
   }
   let reckoned = ""
   let reckoningOpen = false

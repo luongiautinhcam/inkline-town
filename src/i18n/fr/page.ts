@@ -164,6 +164,7 @@ export const page = {
       turnOff: "Couper le guide"
     },
     language: { label: "langue", tip: "Choisir la langue du jeu" },
+    theme: { label: "thème", toDark: "Passer au thème sombre", toLight: "Passer au thème clair" },
     save: { label: "sauver", tip: "Sauvegarder la ville dans ce navigateur (elle se sauvegarde aussi toute seule toutes les deux minutes)" },
     load: { label: "charger", tip: "Charger la dernière sauvegarde : la vôtre ou l'automatique, la plus récente des deux" },
     newTown: { label: "fonder", tip: "Fonder une nouvelle ville sur une nouvelle terre" },

@@ -33,6 +33,7 @@ import { createReckoning } from "./screens/reckoning.ts"
 import { createShare } from "./screens/share.ts"
 import { createVisit } from "./screens/visit.ts"
 import { createSystemMenu } from "./system-menu.ts"
+import { createTheme } from "./theme.ts"
 import { createTicker } from "./ticker.ts"
 import { createToast } from "./toast.ts"
 import { createToolbar } from "./toolbar.ts"
@@ -82,6 +83,8 @@ export const createDomUi = <Camera>(
     readonly saved?: { readonly title: string; readonly savedAt: number } | null
     readonly carried?: boolean
     readonly chooseLanguage?: (locale: Locale) => string | null
+    /** Carries the chosen light/dark theme to what the DOM does not paint (the 3D scene's paper and ink). */
+    readonly onThemeChange?: (dark: boolean) => void
   } = {}
 ) => {
   const ui = view.interaction
@@ -171,6 +174,7 @@ export const createDomUi = <Camera>(
     confirmLeave: (ask, run) => confirm.ask(ask, run)
   }
 
+  const theme = createTheme(t, localStorage, window.matchMedia("(prefers-color-scheme: dark)"), (dark) => options.onThemeChange?.(dark))
   const toast = createToast(t)
   const history = townHistory(stats)
   const ticker = createTicker(t, ui, () => folds.fold(), controls)
@@ -184,7 +188,7 @@ export const createDomUi = <Camera>(
   const language = createLanguage(t, options.chooseLanguage ?? (() => null), controls)
   const charter = createCharter(t, ui, send, () => persistence().load(), history, options.saved ?? null, () => {
     if (visit.visiting()) visit.endVisit()
-  }, language.button, controls)
+  }, language.button, theme, controls)
   const share = createShare(t, stats, () => ui.speed, visit.visiting, map, (camera) => persistence().shareFile(camera), controls)
   // The sign-up's card at the first spring: it waits while the mayor is in the middle of something.
   const springCard = createSpringCard(t, {
@@ -208,7 +212,7 @@ export const createDomUi = <Camera>(
     ui.selected = null
     controls.refreshTools()
   })
-  const system = createSystemMenu(t, ui, persistence, map.resetCamera, folds.fold, controls)
+  const system = createSystemMenu(t, ui, persistence, map.resetCamera, folds.fold, controls, theme)
   document.body.append(
     hud.left, hud.right, tooltip, toast.element, toolbar.element, system.element, panel.element, reckoning.result, charter.element, confirm.element,
     reckoning.element, share.element, visit.element, language.element, mapViews.list, mapViews.legend, foldButtons

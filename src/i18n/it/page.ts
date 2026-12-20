@@ -154,6 +154,7 @@ export const page = {
       turnOff: "Spegni la guida"
     },
     language: { label: "lingua", tip: "Scegli la lingua in cui si legge il paese" },
+    theme: { label: "tema", toDark: "Passa al tema scuro", toLight: "Passa al tema chiaro" },
     save: { label: "salva", tip: "Salva il paese in questo browser (si salva anche da solo ogni due minuti)" },
     load: { label: "carica", tip: "Carica l'ultimo salvataggio: il tuo o quello automatico, il più recente dei due" },
     newTown: { label: "nuovo paese", tip: "Fonda un nuovo paese su una nuova terra" },

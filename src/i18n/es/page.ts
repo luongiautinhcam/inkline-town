@@ -149,6 +149,7 @@ export const page = {
       turnOff: "Desactiva la guía"
     },
     language: { label: "idioma", tip: "Elige el idioma en el que se lee el pueblo" },
+    theme: { label: "tema", toDark: "Cambiar al tema oscuro", toLight: "Cambiar al tema claro" },
     save: { label: "guardar", tip: "Guarda el pueblo en este navegador (también se guarda solo cada dos minutos)" },
     load: { label: "cargar", tip: "Carga la última partida guardada: la tuya o la automática, la que sea más reciente" },
     newTown: { label: "pueblo nuevo", tip: "Funda un pueblo nuevo en una tierra nueva" },

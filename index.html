@@ -3,18 +3,38 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#f0f2ec" />
     <title>Inkline Town</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Put the chosen theme on before the page paints: the saved choice, else the system's own. The app takes over once it starts. -->
+    <script>
+      (function () {
+        var theme = null
+        try {
+          var saved = localStorage.getItem("inkline-town/theme")
+          if (saved === "light" || saved === "dark") theme = saved
+        } catch (e) {}
+        if (theme === null) theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
+        var root = document.documentElement
+        root.dataset.theme = theme
+        root.style.colorScheme = theme
+        var meta = document.querySelector('meta[name="theme-color"]')
+        if (meta) meta.setAttribute("content", theme === "dark" ? "#15140f" : "#f0f2ec")
+      })()
+    </script>
     <link rel="stylesheet" href="/src/ui/dom/styles/factory.css" />
     <link rel="stylesheet" href="/src/ui/dom/styles/phone.css" />
     <!-- The loading card is styled here, not in the game's CSS, so it shows before anything else arrives. -->
     <style>
-      #loading { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #f0f2ec; color: #3d4943; font: 13px ui-monospace, "SF Mono", Menlo, monospace; transition: opacity 0.35s; }
+      :root { color-scheme: light; --loading-bg: #f0f2ec; --loading-ink: #3d4943; --loading-rail: #dfe3da; }
+      :root[data-theme="dark"] { color-scheme: dark; --loading-bg: #15140f; --loading-ink: #e9e2d1; --loading-rail: #333027; }
+      html { background: var(--loading-bg); }
+      #loading { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--loading-bg); color: var(--loading-ink); font: 13px ui-monospace, "SF Mono", Menlo, monospace; transition: opacity 0.35s; }
       #loading.done { opacity: 0; pointer-events: none; }
       #loading b { font-size: 17px; letter-spacing: 0.04em; }
-      #loading .ink { width: 120px; height: 2px; background: #dfe3da; overflow: hidden; border-radius: 1px; }
-      #loading .ink::after { content: ""; display: block; width: 40%; height: 100%; background: #3d4943; animation: ink 1.1s ease-in-out infinite; }
+      #loading .ink { width: 120px; height: 2px; background: var(--loading-rail); overflow: hidden; border-radius: 1px; }
+      #loading .ink::after { content: ""; display: block; width: 40%; height: 100%; background: var(--loading-ink); animation: ink 1.1s ease-in-out infinite; }
       @keyframes ink { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
       @media (prefers-reduced-motion: reduce) { #loading .ink::after { animation: none; width: 100%; } }
     </style>

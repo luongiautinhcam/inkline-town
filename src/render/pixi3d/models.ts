@@ -159,9 +159,13 @@ export function treeVariant(x: number, y: number) {
   return { id, type, seed, scale, offset: [dx / 64 + dy / 32, -dx / 64 + dy / 32, 0] as Vertex }
 }
 
-export function landAsset(mask: string, frost = false) {
+export function landAsset(mask: string, frost = false, dark = false) {
   const d = new Drawing("land", "Land", ""),
-    land = (x: number, y: number) => x >= 0 && y >= 0 && x < GRID && y < GRID && mask[key(x, y)] === "1"
+    land = (x: number, y: number) => x >= 0 && y >= 0 && x < GRID && y < GRID && mask[key(x, y)] === "1",
+    ground = dark ? (frost ? 0x20262a : 0x24231d) : frost ? 0xf7f9fb : 0xf0f2ec,
+    grid = dark ? 0x37342c : 0xe0e3db,
+    edgeInk = dark ? 0xcfc6b2 : palette.ink,
+    fleck = dark ? 0x9fb0bf : 0xc9d6e4
   for (let y = 0; y < GRID; y++)
     for (let x = 0; x < GRID; x++) {
       if (!land(x, y)) continue
@@ -172,14 +176,14 @@ export function landAsset(mask: string, frost = false) {
           [x + 1, y + 1, -0.3],
           [x, y + 1, -0.3]
         ],
-        frost ? 0xf7f9fb : 0xf0f2ec,
+        ground,
         0
       )
       // Windblown flecks complement the material snow on roofs.
       if (frost && hash(x * 7 + 3, y * 5 + 1) < 0.18) {
         const u = x + 0.2 + hash(x, y * 3) * 0.6,
           v = y + 0.2 + hash(y, x * 3) * 0.6
-        d.line([[u - 0.05, v, -0.26], [u + 0.05, v, -0.26]], 1, 0xc9d6e4)
+        d.line([[u - 0.05, v, -0.26], [u + 0.05, v, -0.26]], 1, fleck)
       }
       if (land(x + 1, y))
         d.line(
@@ -188,7 +192,7 @@ export function landAsset(mask: string, frost = false) {
             [x + 1, y + 1, -0.27]
           ],
           1,
-          0xe0e3db
+          grid
         )
       if (land(x, y + 1))
         d.line(
@@ -197,7 +201,7 @@ export function landAsset(mask: string, frost = false) {
             [x + 1, y + 1, -0.27]
           ],
           1,
-          0xe0e3db
+          grid
         )
       for (const [dx, dy] of [
         [1, 0],
@@ -226,22 +230,41 @@ export function landAsset(mask: string, frost = false) {
                     [x, y, -0.25],
                     [x + 1, y, -0.25]
                   ]
-        d.line(edge, 1.5, palette.ink, 0.75)
+        d.line(edge, 1.5, edgeInk, 0.75)
       }
     }
   return d.asset
 }
-export function groundAsset(roads: ReadonlySet<number>, water: ReadonlySet<number>, preview = false, paved: ReadonlySet<number> = new Set()) {
+export function groundAsset(roads: ReadonlySet<number>, water: ReadonlySet<number>, preview = false, paved: ReadonlySet<number> = new Set(), dark = false) {
   const d = new Drawing("ground", "Ground", ""),
-    z = preview ? 0.16 : -0.14
+    z = preview ? 0.16 : -0.14,
+    ink = dark ? 0xcfc6b2 : palette.ink,
+    dash = dark ? 0x7d7665 : 0xb4b9b1,
+    waterFill = dark ? (preview ? 0x1d3230 : 0x203432) : 0xe2ebe8,
+    waterNear = dark ? 0x192b29 : 0xdee8e5,
+    waterLine = dark ? 0x5f8783 : 0x9fb3b0
   for (const k of roads) {
     const cell = cellOf(k),
       x = cell.x + 0.5,
       y = cell.y + 0.5,
       half = 0.375,
       stone = paved.has(k),
-      color = stone ? (hash(cell.x, cell.y) < 0.25 ? 0xd3d6cf : 0xd8dbd4) : hash(cell.x, cell.y) < 0.25 ? 0xe2e4dd : 0xe6e8e2
-    if (stone) setts(d, x, y, half, z + 0.015)
+      color = dark
+        ? stone
+          ? hash(cell.x, cell.y) < 0.25
+            ? 0x453f33
+            : 0x3e392e
+          : hash(cell.x, cell.y) < 0.25
+            ? 0x343027
+            : 0x38342b
+        : stone
+          ? hash(cell.x, cell.y) < 0.25
+            ? 0xd3d6cf
+            : 0xd8dbd4
+          : hash(cell.x, cell.y) < 0.25
+            ? 0xe2e4dd
+            : 0xe6e8e2
+    if (stone) setts(d, x, y, half, z + 0.015, dark)
     d.face(square(x, y, half, z), color, 0)
     for (const { x: dx, y: dy } of DIRS) {
       const q = (along: number, across: number, height = z + 0.02): Vertex => [
@@ -254,13 +277,14 @@ export function groundAsset(roads: ReadonlySet<number>, water: ReadonlySet<numbe
         if (stone) {
           // Complete the short joining strip as a pair of stone kerbs.
           const center = q((half + 0.5) / 2, 0, z + 0.015)
-          d.box(center[0], center[1], dx ? 0.0575 : half - 0.005, dy ? 0.0575 : half - 0.005, center[2], 0.22, 0xe0e4dc, 0xc6ccc3, 0xbfc6bc, 0.5, 0xa0aaa0)
+          if (dark) d.box(center[0], center[1], dx ? 0.0575 : half - 0.005, dy ? 0.0575 : half - 0.005, center[2], 0.22, 0x50493b, 0x443e32, 0x3d372c, 0.5, 0x6e6755)
+          else d.box(center[0], center[1], dx ? 0.0575 : half - 0.005, dy ? 0.0575 : half - 0.005, center[2], 0.22, 0xe0e4dc, 0xc6ccc3, 0xbfc6bc, 0.5, 0xa0aaa0)
         }
-        d.line([q(half, -half), q(0.5, -half)], 1.5)
-        d.line([q(half, half), q(0.5, half)], 1.5)
-        d.line([q(0.0625, 0), q(0.1875, 0)], 1, 0xb4b9b1)
-        d.line([q(0.3125, 0), q(0.4375, 0)], 1, 0xb4b9b1)
-      } else d.line([q(half, -half), q(half, half)], 1.5)
+        d.line([q(half, -half), q(0.5, -half)], 1.5, ink)
+        d.line([q(half, half), q(0.5, half)], 1.5, ink)
+        d.line([q(0.0625, 0), q(0.1875, 0)], 1, dash)
+        d.line([q(0.3125, 0), q(0.4375, 0)], 1, dash)
+      } else d.line([q(half, -half), q(half, half)], 1.5, ink)
     }
   }
   for (const k of water) {
@@ -273,7 +297,7 @@ export function groundAsset(roads: ReadonlySet<number>, water: ReadonlySet<numbe
         [x + 1, y + 1, -0.22],
         [x, y + 1, -0.22]
       ],
-      near ? 0xdee8e5 : 0xe2ebe8,
+      near ? waterNear : waterFill,
       0
     )
     for (const { x: dx, y: dy } of DIRS) {
@@ -298,7 +322,7 @@ export function groundAsset(roads: ReadonlySet<number>, water: ReadonlySet<numbe
                   [x, y, -0.18],
                   [x + 1, y, -0.18]
                 ]
-      d.line(edge, 1.5, 0x9fb3b0, 0.7)
+      d.line(edge, 1.5, waterLine, 0.7)
     }
     if (hash(x, y) < 0.34) {
       const u = x + 0.3 + hash(x + 7, y * 3) * 0.4,
@@ -312,7 +336,7 @@ export function groundAsset(roads: ReadonlySet<number>, water: ReadonlySet<numbe
           [6, 0]
         ].map(([sx, sy]): Vertex => [u + sx! / 64 + sy! / 32, v - sx! / 64 + sy! / 32, -0.16]),
         1,
-        0x9fb3b0
+        waterLine
       )
     }
     if (hash(y * 13 + 1, x * 31 + 7) < 0.08) {
@@ -331,18 +355,21 @@ export function groundAsset(roads: ReadonlySet<number>, water: ReadonlySet<numbe
   }
   return d.asset
 }
-export function previewAsset(preview: Preview, time: number) {
-  const d = new Drawing("preview", "Preview", "")
+export function previewAsset(preview: Preview, time: number, dark = false) {
+  const d = new Drawing("preview", "Preview", ""),
+    ink = dark ? 0xcfc6b2 : palette.ink,
+    picked = dark ? 0x8eb6ef : 0x3d6db5,
+    blocked = dark ? 0xe88d79 : 0xc4523f
   // The roads a thing being placed would reach: a faint wash along them.
-  for (const c of preview.range) d.face(square(c.x + 0.5, c.y + 0.5, 0.5, 0.11), 0x3d6db5, 0, palette.ink, 0.24)
+  for (const c of preview.range) d.face(square(c.x + 0.5, c.y + 0.5, 0.5, 0.11), picked, 0, ink, 0.24)
   for (const { x, y, size, look } of preview.plots) {
-    const color = look === "blocked" ? 0xc4523f : look === "picked" ? 0x3d6db5 : palette.ink,
+    const color = look === "blocked" ? blocked : look === "picked" ? picked : ink,
       half = size / 2,
       u = x + half,
       v = y + half,
       ring = square(u, v, half, 0.13)
     const bold = look === "picked" || look === "blocked"
-    d.face(ring, color, 0, palette.ink, bold ? 0.07 : look === "hover" ? 0.04 : 0.03)
+    d.face(ring, color, 0, ink, bold ? 0.07 : look === "hover" ? 0.04 : 0.03)
     d.line([...ring, ring[0]!], bold ? 1.5 : 1, color, bold ? 0.85 : look === "hover" ? 0.35 : 0.45)
     if (bold) {
       const reach = (4 + Math.sin(time * 4)) * U
@@ -368,12 +395,13 @@ export function previewAsset(preview: Preview, time: number) {
 export const quantizeBuild = (build: number) => Math.min(1, Math.round(build * 32) / 32)
 
 /** A footprint washed in a colour, for a map view. */
-export function overlayAsset(cells: ReadonlyArray<OverlayCell>) {
-  const d = new Drawing("overlay", "Map view", "")
+export function overlayAsset(cells: ReadonlyArray<OverlayCell>, dark = false) {
+  const d = new Drawing("overlay", "Map view", ""),
+    ink = dark ? 0xcfc6b2 : palette.ink
   for (const c of cells) {
     const half = c.size / 2,
       ring = square(c.x + half, c.y + half, half - 0.03, 0.12)
-    d.face(ring, c.color, 0, palette.ink, c.alpha)
+    d.face(ring, c.color, 0, ink, c.alpha)
     if (c.ring) d.line([...ring, ring[0]!], 1.5, c.color, 0.95)
   }
   return d.asset

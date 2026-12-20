@@ -35,6 +35,7 @@ export interface SceneNode {
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n))
 const DISTANCE = 6000, NEAR = 0.1, FAR = 14000
 const LAND = 0xe2e9e6, FROSTED = 0xe6edf1
+const DARK_LAND = 0x1b1f1c, DARK_FROSTED = 0x1d2428
 
 /**
  * Counts what the GPU is asked to draw each frame (Pixi has no `renderer.info`):
@@ -82,6 +83,8 @@ export class GameScene {
   groundDirty = true
   /** Winter: the land is frosted and everything standing tinted cold. */
   frost = false
+  /** The page's dark theme: the paper the land stands on and the ink of the ground turn with it. */
+  dark = false
   private overlayKey = ""
   private overlay: BuiltAsset | null = null
   private landKey: string | null = null
@@ -258,20 +261,36 @@ export class GameScene {
     this.world.root.addChild(model.group)
     return model
   }
+  private paper(frost = false): number {
+    return this.dark ? (frost ? DARK_FROSTED : DARK_LAND) : frost ? FROSTED : LAND
+  }
+  /** Switches the scene's paper and ink for the page's light or dark theme, keeping the town and camera as they are. */
+  setTheme(dark: boolean) {
+    if (this.dark === dark) return
+    this.dark = dark
+    this.app.renderer.background.color = this.paper(this.frost)
+    // The land, roads, water, overlays, and preview are redrawn in the new palette on the next frame.
+    this.landKey = null
+    this.groundKey = ""
+    this.groundDirty = true
+    this.parksKey = ""
+    this.overlayKey = ""
+    this.previewKey = ""
+  }
   setLand(mask: string, frost = false) {
-    const id = `${frost}|${mask}`
+    const id = `${this.dark}|${frost}|${mask}`
     if (id === this.landKey) return
     this.landKey = id
     this.frost = frost
-    this.app.renderer.background.color = frost ? FROSTED : LAND
-    this.land = this.replace(this.land, landAsset(mask, frost))
+    this.app.renderer.background.color = this.paper(frost)
+    this.land = this.replace(this.land, landAsset(mask, frost, this.dark))
   }
   setGround(roads: ReadonlySet<number>, water: ReadonlySet<number>, paved: ReadonlySet<number> = new Set()) {
-    const id = [...roads].join(",") + "|" + [...water].join(",") + "|" + [...paved].join(",")
+    const id = `${this.dark}|${[...roads].join(",")}|${[...water].join(",")}|${[...paved].join(",")}`
     if (!this.groundDirty && id === this.groundKey) return
     this.groundDirty = false
     this.groundKey = id
-    this.ground = this.replace(this.ground, groundAsset(roads, water, false, paved))
+    this.ground = this.replace(this.ground, groundAsset(roads, water, false, paved, this.dark))
   }
   /** The water that would give a catch now: ripples on it (see `FishWater`). */
   setFish(cells: ReadonlyArray<Point>) {
@@ -279,24 +298,25 @@ export class GameScene {
   }
   /** The parks, redrawn whenever a cell of one (or a road beside one) changes. */
   setParks(cells: ReadonlyMap<number, ParkCell>, roads: ReadonlySet<number>) {
-    const id = [...cells].map(([k, c]) => `${k}:${c.ground}:${c.prop}`).join(",") + "|" + [...roads].join(",")
+    const id = `${this.dark}|` + [...cells].map(([k, c]) => `${k}:${c.ground}:${c.prop}`).join(",") + "|" + [...roads].join(",")
     if (id === this.parksKey) return
     this.parksKey = id
     this.parks = this.replace(this.parks, parkAsset(cells, roads))
   }
   /** A map view: each cell (or footprint) washed in a colour, or nothing. */
   setOverlay(id: string, cells: ReadonlyArray<OverlayCell>) {
-    if (id === this.overlayKey) return
-    this.overlayKey = id
-    this.overlay = this.replace(this.overlay, overlayAsset(cells))
+    const key = `${this.dark}|${id}`
+    if (key === this.overlayKey) return
+    this.overlayKey = key
+    this.overlay = this.replace(this.overlay, overlayAsset(cells, this.dark))
   }
   setPreview(preview: Preview, time: number) {
     const beat = preview.plots.some((p) => p.look === "picked" || p.look === "blocked") ? Math.floor(time * 8) : 0
-    const id = JSON.stringify([preview.plots, preview.ghosts, preview.roads, preview.parks, beat])
+    const id = `${this.dark}|` + JSON.stringify([preview.plots, preview.ghosts, preview.roads, preview.parks, beat])
     if (id === this.previewKey) return
     this.previewKey = id
-    this.overlays = this.replace(this.overlays, previewAsset(preview, time))
-    this.roadPreview = this.replace(this.roadPreview, groundAsset(new Set(preview.roads.map((p) => key(p.x, p.y))), new Set(), true))
+    this.overlays = this.replace(this.overlays, previewAsset(preview, time, this.dark))
+    this.roadPreview = this.replace(this.roadPreview, groundAsset(new Set(preview.roads.map((p) => key(p.x, p.y))), new Set(), true, new Set(), this.dark))
     this.parkPreview = this.replace(this.parkPreview, parkAsset(new Map(preview.parks.map((c) => [key(c.x, c.y), c])), new Set(), true))
     for (const handle of this.ghostHandles) handle.dispose()
     this.ghostHandles = []
@@ -405,7 +425,7 @@ export class GameScene {
     this.camera.orthographicSize = width / 2
     this.camera.zoom = Math.max(0.3, zoom * fit)
     const target = RenderTexture.create({ width, height, resolution: scale, antialias: true })
-    const [r, g, b] = channels(this.frost ? FROSTED : LAND)
+    const [r, g, b] = channels(this.paper(this.frost))
     draw(this.app.renderer, this.world, { target, clearColor: [r, g, b, 1] })
     const out = document.createElement("canvas")
     out.width = width * scale

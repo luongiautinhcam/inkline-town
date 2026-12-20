@@ -126,6 +126,7 @@ export const page = {
       turnOff: "关闭引导"
     },
     language: { label: "语言", tip: "选择城镇显示的语言" },
+    theme: { label: "主题", toDark: "切换到深色主题", toLight: "切换到浅色主题" },
     save: { label: "保存", tip: "将城镇保存到此浏览器（每两分钟自动保存）" },
     load: { label: "读取", tip: "读取最新的手动或自动存档" },
     newTown: { label: "新城镇", tip: "在新地图上建立城镇" },

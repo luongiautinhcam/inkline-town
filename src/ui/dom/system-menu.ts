@@ -9,6 +9,7 @@ import type { IconName } from "../../view/icons.ts"
 import type { Controls, Fold } from "./controls.ts"
 import { createCreditCorner } from "./brand/credit.ts"
 import { el } from "./kit/dom.ts"
+import type { ThemePage } from "./theme.ts"
 import { iconEl } from "./kit/icons.ts"
 
 export const createSystemMenu = (
@@ -17,7 +18,8 @@ export const createSystemMenu = (
   persistence: () => { readonly save: () => string | null; readonly load: () => { readonly said: string } },
   resetCamera: () => void,
   fold: () => Fold | null,
-  controls: Pick<Controls, "toast" | "confirmLeave" | "openCharter" | "openShare" | "openLanguage" | "setFold">
+  controls: Pick<Controls, "toast" | "confirmLeave" | "openCharter" | "openShare" | "openLanguage" | "setFold">,
+  theme: ThemePage
 ) => {
   const said = t.page.system
   const system = el("div", "system")
@@ -40,6 +42,8 @@ export const createSystemMenu = (
   action("load", said.load, () => controls.confirmLeave(said.leave.load, () => controls.toast(persistence().load().said)))
   action("newTown", said.newTown, () => controls.confirmLeave(said.leave.newTown, () => controls.openCharter(true)))
   action("language", said.language, (button) => controls.openLanguage(button))
+  // The light/dark toggle sits beside the language, both in the bar and in a phone's folded menu.
+  system.append(theme.button())
   // A phone has no camera bar: this puts the camera back.
   action("view", said.recentre, resetCamera)
   system.lastElementChild!.classList.add("phone-only")

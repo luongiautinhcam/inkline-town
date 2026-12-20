@@ -155,6 +155,7 @@ export const page = {
       turnOff: "Schalte den Ratgeber aus"
     },
     language: { label: "Sprache", tip: "Wähle die Sprache, in der der Ort zu lesen ist" },
+    theme: { label: "Design", toDark: "Zum dunklen Design wechseln", toLight: "Zum hellen Design wechseln" },
     save: { label: "Speichern", tip: "Speichere den Ort in diesem Browser (er speichert sich auch alle zwei Minuten selbst)" },
     load: { label: "Laden", tip: "Lade den neuesten Spielstand: deinen oder den automatischen, je nachdem, welcher neuer ist" },
     newTown: { label: "Neuer Ort", tip: "Gründe einen neuen Ort auf neuem Land" },

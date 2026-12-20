@@ -117,6 +117,7 @@ export const page = {
       turnOff: "Turn the guide off"
     },
     language: { label: "language", tip: "Choose the language the town is read in" },
+    theme: { label: "theme", toDark: "Switch to the dark theme", toLight: "Switch to the light theme" },
     save: { label: "save", tip: "Save the town in this browser (it also autosaves every two minutes)" },
     load: { label: "load", tip: "Load the latest save: yours or the autosave, whichever is newer" },
     newTown: { label: "new town", tip: "Found a new town on new land" },

@@ -90,6 +90,7 @@ export const page = {
       turnOff: "Tắt hướng dẫn"
     },
     language: { label: "ngôn ngữ", tip: "Chọn ngôn ngữ trò chơi" },
+    theme: { label: "giao diện", toDark: "Chuyển sang giao diện tối", toLight: "Chuyển sang giao diện sáng" },
     save: { label: "lưu", tip: "Lưu thị trấn trong trình duyệt này. Trò chơi cũng tự lưu hai phút một lần." },
     load: { label: "tải", tip: "Tải bản lưu gần nhất, kể cả bản tự động lưu" },
     newTown: { label: "thị trấn mới", tip: "Lập thị trấn mới trên vùng đất mới" },

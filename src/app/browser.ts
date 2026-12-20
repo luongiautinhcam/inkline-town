@@ -73,6 +73,8 @@ const start = async () => {
   const edits = editQueue()
   // The renderer draws into `mount`; the page's UI goes around it, and reaches the map only through `MapPort`.
   const stage = await GameScene.create(mount)
+  // The page's own HTML put the theme on before its stylesheets loaded; the scene follows it, and the toggle after.
+  stage.setTheme(document.documentElement.dataset.theme === "dark")
   let input: MapInput | null = null
   const page = createDomUi<CameraView>(
     { interaction, shown, send: edits.push, words },
@@ -90,7 +92,7 @@ const start = async () => {
     },
     thumbnails(stage.app.renderer),
     () => persistence,
-    { shared: shared !== null, saved, carried: carried !== null, chooseLanguage: (locale) => chooseLanguage(locale) }
+    { shared: shared !== null, saved, carried: carried !== null, chooseLanguage: (locale) => chooseLanguage(locale), onThemeChange: (dark) => stage.setTheme(dark) }
   )
   input = new MapInput(stage, interaction, shown, { camera: t.page.camera, tapAgain: (to) => page.toast(t.page.map.tapAgain[to]), blocked: page.blocked })
   const { syncPage, resetPage, toast, visit, visitFailed, visiting } = page

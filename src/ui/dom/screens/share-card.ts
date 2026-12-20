@@ -9,11 +9,20 @@ import { icon, type IconName } from "../kit/icons.ts"
 import type { Stats } from "../../../view/contracts.ts"
 import { PICTURE_HEIGHT, PICTURE_WIDTH, type ShareMeta } from "../../../platform/share/format.ts"
 
-const INK = "#3d4943",
-  MUTED = "#77817a",
-  PAPER = "#f7f8f4",
-  RULE = "#c9cec4",
-  FONT = `ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace`
+const FONT = `ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace`
+
+/** The page's paper and ink as they stand now: a shared picture takes the theme it was made in. */
+const paletteNow = () => {
+  const dark = document.documentElement.dataset.theme === "dark"
+  return {
+    ink: dark ? "#e9e2d1" : "#3d4943",
+    muted: dark ? "#a9a18f" : "#77817a",
+    paper: dark ? "#23211a" : "#f7f8f4",
+    rule: dark ? "#4c4639" : "#c9cec4",
+    soft: dark ? "#333027" : "#dfe2db",
+    divider: dark ? "#3b372e" : "#e0e3db"
+  }
+}
 
 /** What became of a town whose term ran out: which of the verdicts the language words (`page.reckoning.verdict`). */
 export type Verdict = keyof Catalog["page"]["reckoning"]["verdict"]
@@ -61,12 +70,12 @@ export const metaOf = (facts: CardFacts): ShareMeta => ({
   description: `${facts.land} · ${facts.numbers.map((n) => `${n.value} ${n.label}`).join(" · ")}`
 })
 
-const iconImage = (name: IconName, size: number) =>
+const iconImage = (name: IconName, size: number, ink: string) =>
   new Promise<HTMLImageElement>((resolve, reject) => {
     const image = new Image(size, size)
     image.onload = () => resolve(image)
     image.onerror = () => reject(new Error(`icon ${name} did not load`))
-    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(icon(name, size).replace("<svg ", `<svg xmlns="http://www.w3.org/2000/svg" `))}`
+    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(icon(name, size, "", ink).replace("<svg ", `<svg xmlns="http://www.w3.org/2000/svg" `))}`
   })
 
 /** Shrinks a line's type until it fits `width`. */
@@ -84,6 +93,11 @@ const fit = (g: CanvasRenderingContext2D, text: string, weight: string, size: nu
  * under the strip of paper. `site` is the address printed in the corner.
  */
 export const drawCard = async (picture: HTMLCanvasElement, facts: CardFacts, site: string): Promise<HTMLCanvasElement> => {
+  const pal = paletteNow(),
+    INK = pal.ink,
+    MUTED = pal.muted,
+    PAPER = pal.paper,
+    RULE = pal.rule
   const W = PICTURE_WIDTH,
     H = PICTURE_HEIGHT,
     scale = picture.width / W
@@ -115,11 +129,11 @@ export const drawCard = async (picture: HTMLCanvasElement, facts: CardFacts, sit
   g.fillRect(0, top, W, strip)
   g.fillStyle = INK
   g.fillRect(0, top, W, 1.5)
-  g.fillStyle = "#dfe2db"
+  g.fillStyle = pal.soft
   g.fillRect(0, top + 1.5, W, 3)
 
   // The name and the headline, on the left.
-  const mark = await iconImage("town", 40)
+  const mark = await iconImage("town", 40, INK)
   g.drawImage(mark, 32, top + 26, 40, 40)
   g.fillStyle = MUTED
   g.font = `700 13px ${FONT}`
@@ -140,10 +154,10 @@ export const drawCard = async (picture: HTMLCanvasElement, facts: CardFacts, sit
   for (const [i, n] of facts.numbers.entries()) {
     const x = left + i * 128
     if (i > 0) {
-      g.fillStyle = "#e0e3db"
+      g.fillStyle = pal.divider
       g.fillRect(x, top + 28, 1, strip - 52)
     }
-    const glyph = await iconImage(n.icon, 22)
+    const glyph = await iconImage(n.icon, 22, INK)
     g.drawImage(glyph, x + 18, top + 34, 22, 22)
     g.fillStyle = INK
     fit(g, n.value, "700", 26, 128 - 54)

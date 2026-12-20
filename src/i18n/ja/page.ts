@@ -125,6 +125,7 @@ export const page = {
       turnOff: "ガイドをオフにする"
     },
     language: { label: "言語", tip: "町を表示する言語を選ぶ" },
+    theme: { label: "テーマ", toDark: "ダークテーマに切り替える", toLight: "ライトテーマに切り替える" },
     save: { label: "保存", tip: "このブラウザに町を保存（2分ごとにも自動保存）" },
     load: { label: "読込", tip: "最新のセーブを読み込む：手動と自動保存の新しいほう" },
     newTown: { label: "新規", tip: "新しい土地に新しい町を作る" },

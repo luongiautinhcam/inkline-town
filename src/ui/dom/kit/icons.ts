@@ -6,7 +6,7 @@
 import { goods, type GoodId } from "../../../game/content/index.ts"
 import type { IconName } from "../../../view/icons.ts"
 
-const ink = "#3d4943"
+const ink = "var(--ink)"
 const hex = (color: number) => `#${color.toString(16).padStart(6, "0")}`
 
 /** Shapes inside a 16 × 16 box: `s` strokes in ink, `f(color)` fills with an ink outline. */
@@ -80,19 +80,25 @@ const paths = {
   view: `<path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8s-2.5 4.5-6.5 4.5S1.5 8 1.5 8z" fill="#f7f8f4"/><circle cx="8" cy="8" r="2.3" fill="#c9d6ee"/>`,
   workers: `<circle cx="8" cy="5" r="2.3" fill="#f5f6f2"/><path d="M5.3 4.5c0-2 1.2-3 2.7-3s2.7 1 2.7 3z" fill="#e3c25a" stroke-width="1"/><path d="M3.5 14c0-3.5 2-5.5 4.5-5.5s4.5 2 4.5 5.5z" fill="#e9c48a"/>`,
   // A globe: the language the town is read in.
-  language: `<circle cx="8" cy="8" r="6" fill="#dce6f5"/><path d="M2 8h12M8 2c-2.2 1.6-3.2 3.6-3.2 6s1 4.4 3.2 6c2.2-1.6 3.2-3.6 3.2-6S10.2 3.6 8 2z" fill="none" stroke-width="1"/><path d="M3 5h10M3 11h10" fill="none" stroke-width="1"/>`
-} satisfies Record<IconName, string>
+  language: `<circle cx="8" cy="8" r="6" fill="#dce6f5"/><path d="M2 8h12M8 2c-2.2 1.6-3.2 3.6-3.2 6s1 4.4 3.2 6c2.2-1.6 3.2-3.6 3.2-6S10.2 3.6 8 2z" fill="none" stroke-width="1"/><path d="M3 5h10M3 11h10" fill="none" stroke-width="1"/>`,
+  // The page's own theme toggle: a moon for the dark theme ahead, a sun for the light one.
+  moon: `<path d="M13.2 9.8A5.6 5.6 0 0 1 6.2 2.8 5.8 5.8 0 1 0 13.2 9.8z" fill="#dce6f5"/><path d="M10.2 3.2a1 1 0 1 0 1.6 1.2M11.8 1.6v1.6M10.4 2.4l1.1.8" fill="none" stroke-width="1"/>`,
+  sun: `<circle cx="8" cy="8" r="3.2" fill="#f0d98a"/><path d="M8 1.6v2M8 12.4v2M1.6 8h2M12.4 8h2M3.5 3.5l1.4 1.4M11.1 11.1l1.4 1.4M3.5 12.5l1.4-1.4M11.1 4.9l1.4-1.4" fill="none" stroke-width="1.2"/>`
+} satisfies Record<IconName | "sun" | "moon", string>
 
+export type PageIconName = IconName | "sun" | "moon"
 export type { IconName }
 /** Every icon the page draws, in the order they are drawn above. */
-export const iconNames = Object.keys(paths) as ReadonlyArray<IconName>
+export const iconNames = Object.keys(paths) as ReadonlyArray<PageIconName>
 
-/** An icon as an SVG string, `size` px a side. */
-export const icon = (name: IconName, size = 16, extraClass = ""): string =>
-  `<svg class="icon ${extraClass}" width="${size}" height="${size}" viewBox="0 0 16 16" aria-hidden="true" stroke="${ink}" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round">${paths[name] ?? ""}</svg>`
+/** An icon as an SVG string, `size` px a side. `inkColor` is for places outside the page's styles (a shared picture). */
+export const icon = (name: PageIconName, size = 16, extraClass = "", inkColor = ink): string => {
+  const body = paths[name] ?? ""
+  return `<svg class="icon ${extraClass}" width="${size}" height="${size}" viewBox="0 0 16 16" aria-hidden="true" stroke="${inkColor}" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round">${inkColor === ink ? body : body.replaceAll(ink, inkColor)}</svg>`
+}
 
 /** An icon as an element. */
-export const iconEl = (name: IconName, size = 16, extraClass = ""): HTMLElement => {
+export const iconEl = (name: PageIconName, size = 16, extraClass = ""): HTMLElement => {
   const span = document.createElement("span")
   span.className = "glyph"
   span.innerHTML = icon(name, size, extraClass)
